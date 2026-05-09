@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinSight – Smart AI Expense Tracker</title>
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <!-- Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <!-- jsPDF for export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ========== LOADING SCREEN ========== -->
+  <div id="loader" class="loader-overlay">
+    <div class="loader-content">
+      <div class="loader-logo">
+        <i class="fa-solid fa-chart-line"></i>
+        <span>FinSight</span>
+      </div>
+      <div class="loader-bar-wrap">
+        <div class="loader-bar"></div>
+      </div>
+      <p class="loader-text">Initializing AI Engine...</p>
+    </div>
+  </div>
+
+  <!-- ========== TOAST CONTAINER ========== -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- ========== APP WRAPPER ========== -->
+  <div class="app-wrapper">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <i class="fa-solid fa-chart-line brand-icon"></i>
+        <span class="brand-name">FinSight</span>
+        <button class="sidebar-close" id="sidebarClose"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-section="dashboard">
+          <i class="fa-solid fa-house"></i><span>Dashboard</span>
+        </a>
+        <a href="#" class="nav-item" data-section="transactions">
+          <i class="fa-solid fa-arrow-right-arrow-left"></i><span>Transactions</span>
+        </a>
+        <a href="#" class="nav-item" data-section="analytics">
+          <i class="fa-solid fa-chart-pie"></i><span>Analytics</span>
+        </a>
+        <a href="#" class="nav-item" data-section="budget">
+          <i class="fa-solid fa-bullseye"></i><span>Budget</span>
+        </a>
+        <a href="#" class="nav-item" data-section="achievements">
+          <i class="fa-solid fa-trophy"></i><span>Achievements</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <!-- Theme Toggle -->
+        <button class="theme-toggle" id="themeToggle">
+          <i class="fa-solid fa-moon" id="themeIcon"></i>
+          <span id="themeLabel">Light Mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- TOP BAR -->
+      <header class="topbar">
+        <button class="hamburger" id="hamburger"><i class="fa-solid fa-bars"></i></button>
+        <div class="topbar-title" id="topbarTitle">Dashboard</div>
+        <div class="topbar-actions">
+          <button class="btn-export" id="exportBtn">
+            <i class="fa-solid fa-file-export"></i> Export
+          </button>
+          <button class="btn-add-top" id="openModalBtn">
+            <i class="fa-solid fa-plus"></i> Add
+          </button>
+        </div>
+      </header>
+
+      <!-- ===== SECTION: DASHBOARD ===== -->
+      <section class="section active" id="section-dashboard">
+
+        <!-- GREETING -->
+        <div class="greeting-bar">
+          <div>
+            <h1 class="greeting-text" id="greetingText">Good Morning 👋</h1>
+            <p class="greeting-sub">Here's your financial overview</p>
+          </div>
+          <div class="current-date" id="currentDate"></div>
+        </div>
+
+        <!-- STAT CARDS -->
+        <div class="stats-grid">
+          <div class="stat-card balance">
+            <div class="stat-icon"><i class="fa-solid fa-wallet"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">Total Balance</span>
+              <span class="stat-value" id="totalBalance">₹0</span>
+            </div>
+            <div class="stat-trend" id="balanceTrend"></div>
+          </div>
+          <div class="stat-card income">
+            <div class="stat-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">Total Income</span>
+              <span class="stat-value" id="totalIncome">₹0</span>
+            </div>
+          </div>
+          <div class="stat-card expense">
+            <div class="stat-icon"><i class="fa-solid fa-arrow-trend-down"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">Total Expense</span>
+              <span class="stat-value" id="totalExpense">₹0</span>
+            </div>
+          </div>
+          <div class="stat-card savings">
+            <div class="stat-icon"><i class="fa-solid fa-piggy-bank"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">Savings Rate</span>
+              <span class="stat-value" id="savingsRate">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI INSIGHTS -->
+        <div class="card ai-insights-card">
+          <div class="card-header">
+            <span><i class="fa-solid fa-brain"></i> AI Spending Insights</span>
+            <span class="badge-ai">LIVE</span>
+          </div>
+          <div class="insights-list" id="insightsList">
+            <div class="insight-empty">Add some transactions to unlock AI insights!</div>
+          </div>
+        </div>
+
+        <!-- BUDGET WARNING -->
+        <div class="card budget-warning-card" id="budgetWarningCard" style="display:none">
+          <div class="card-header"><i class="fa-solid fa-triangle-exclamation"></i> Budget Alert</div>
+          <div id="budgetWarningMsg"></div>
+          <div class="budget-bar-wrap">
+            <div class="budget-bar-fill" id="budgetBarFill"></div>
+          </div>
+          <span class="budget-bar-label" id="budgetBarLabel"></span>
+        </div>
+
+        <!-- RECENT TRANSACTIONS + CHART -->
+        <div class="two-col">
+          <!-- Recent Transactions -->
+          <div class="card recent-card">
+            <div class="card-header">
+              <span><i class="fa-solid fa-clock-rotate-left"></i> Recent Transactions</span>
+              <a href="#" class="view-all" data-section="transactions">View All</a>
+            </div>
+            <div class="recent-list" id="recentList">
+              <div class="empty-state" id="recentEmpty">
+                <div class="empty-illustration">💸</div>
+                <h3>No transactions yet</h3>
+                <p>Start adding income or expenses to track your finances</p>
+                <button class="btn-primary" id="emptyAddBtn">+ Add First Transaction</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Donut Chart -->
+          <div class="card chart-card">
+            <div class="card-header"><i class="fa-solid fa-chart-donut"></i> Category Breakdown</div>
+            <div class="chart-wrap">
+              <canvas id="donutChart"></canvas>
+              <div class="chart-center-label" id="chartCenterLabel"></div>
+            </div>
+            <div class="chart-legend" id="chartLegend"></div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ===== SECTION: TRANSACTIONS ===== -->
+      <section class="section" id="section-transactions">
+        <div class="section-heading">
+          <h2>All Transactions</h2>
+          <p>Manage your income and expenses</p>
+        </div>
+
+        <!-- Search + Filter Bar -->
+        <div class="filter-bar card">
+          <div class="search-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" placeholder="Search transactions..." />
+          </div>
+          <select id="filterCategory">
+            <option value="all">All Categories</option>
+            <option value="Food">🍔 Food</option>
+            <option value="Travel">✈️ Travel</option>
+            <option value="Shopping">🛍️ Shopping</option>
+            <option value="Bills">💡 Bills</option>
+            <option value="Entertainment">🎬 Entertainment</option>
+            <option value="Study">📚 Study</option>
+            <option value="Other">📦 Other</option>
+          </select>
+          <select id="filterType">
+            <option value="all">All Types</option>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+          <select id="filterSort">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="highest">Highest Amount</option>
+            <option value="lowest">Lowest Amount</option>
+          </select>
+        </div>
+
+        <!-- Transaction List -->
+        <div class="transaction-list" id="transactionList">
+          <div class="empty-state" id="transEmpty">
+            <div class="empty-illustration">🔍</div>
+            <h3>No transactions found</h3>
+            <p>Try a different filter or add a new transaction</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SECTION: ANALYTICS ===== -->
+      <section class="section" id="section-analytics">
+        <div class="section-heading">
+          <h2>Analytics Dashboard</h2>
+          <p>Monthly overview and spending patterns</p>
+        </div>
+
+        <div class="analytics-grid">
+          <!-- Bar Chart -->
+          <div class="card analytics-chart-card">
+            <div class="card-header"><i class="fa-solid fa-chart-bar"></i> Monthly Spending</div>
+            <canvas id="barChart" height="200"></canvas>
+          </div>
+
+          <!-- Category Progress -->
+          <div class="card">
+            <div class="card-header"><i class="fa-solid fa-list-check"></i> Category Breakdown</div>
+            <div id="categoryProgress"></div>
+          </div>
+
+          <!-- Highest Spending -->
+          <div class="card analytics-summary-card">
+            <div class="card-header"><i class="fa-solid fa-fire"></i> Top Insights</div>
+            <div id="topInsights"></div>
+          </div>
+
+          <!-- Line Chart -->
+          <div class="card analytics-chart-card">
+            <div class="card-header"><i class="fa-solid fa-chart-line"></i> Spending Trend</div>
+            <canvas id="lineChart" height="200"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SECTION: BUDGET ===== -->
+      <section class="section" id="section-budget">
+        <div class="section-heading">
+          <h2>Budget Manager</h2>
+          <p>Set and track your monthly budget</p>
+        </div>
+
+        <div class="budget-grid">
+          <!-- Set Budget -->
+          <div class="card budget-set-card">
+            <div class="card-header"><i class="fa-solid fa-sliders"></i> Set Monthly Budget</div>
+            <div class="budget-form">
+              <label>Monthly Budget (₹)</label>
+              <div class="budget-input-wrap">
+                <span class="rupee-prefix">₹</span>
+                <input type="number" id="budgetInput" placeholder="e.g. 10000" min="0" />
+              </div>
+              <button class="btn-primary" id="saveBudgetBtn">Save Budget</button>
+            </div>
+
+            <div class="budget-status" id="budgetStatus">
+              <div class="budget-big-number" id="budgetBigNum">₹0 / ₹0</div>
+              <div class="budget-bar-wrap">
+                <div class="budget-bar-fill" id="budgetBarFill2"></div>
+              </div>
+              <div class="budget-pct-label" id="budgetPctLabel">0% used</div>
+            </div>
+          </div>
+
+          <!-- Category Budgets -->
+          <div class="card">
+            <div class="card-header"><i class="fa-solid fa-tags"></i> Spending by Category This Month</div>
+            <div id="categoryBudgetList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== SECTION: ACHIEVEMENTS ===== -->
+      <section class="section" id="section-achievements">
+        <div class="section-heading">
+          <h2>Achievements</h2>
+          <p>Your financial milestones and badges</p>
+        </div>
+        <div class="achievements-grid" id="achievementsGrid"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========== ADD/EDIT MODAL ========== -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add Transaction</h2>
+        <button class="modal-close" id="modalClose"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- Type Toggle -->
+      <div class="type-toggle">
+        <button class="type-btn active" id="btnIncome" data-type="income">
+          <i class="fa-solid fa-arrow-up"></i> Income
+        </button>
+        <button class="type-btn" id="btnExpense" data-type="expense">
+          <i class="fa-solid fa-arrow-down"></i> Expense
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" id="txDesc" placeholder="e.g. Lunch at restaurant" maxlength="60" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Amount (₹)</label>
+            <input type="number" id="txAmount" placeholder="0.00" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="txDate" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <div class="category-grid" id="categoryGrid">
+            <button class="cat-btn" data-cat="Food">🍔 Food</button>
+            <button class="cat-btn" data-cat="Travel">✈️ Travel</button>
+            <button class="cat-btn" data-cat="Shopping">🛍️ Shopping</button>
+            <button class="cat-btn" data-cat="Bills">💡 Bills</button>
+            <button class="cat-btn" data-cat="Entertainment">🎬 Entertain</button>
+            <button class="cat-btn" data-cat="Study">📚 Study</button>
+            <button class="cat-btn" data-cat="Other">📦 Other</button>
+          </div>
+          <input type="hidden" id="txCategory" value="" />
+        </div>
+        <div class="form-group">
+          <label>Note (optional)</label>
+          <input type="text" id="txNote" placeholder="Add a note..." maxlength="100" />
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" id="cancelBtn">Cancel</button>
+        <button class="btn-primary" id="saveBtn">Save Transaction</button>
+      </div>
+      <input type="hidden" id="editId" value="" />
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
